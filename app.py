@@ -1,11 +1,12 @@
-﻿import os
+import os
 import joblib
 import pandas as pd
 import streamlit as st
 
+# Konfigurasi Halaman Web
 st.set_page_config(
     page_title="Loan Payback Prediction v2 — Kelompok 5 (DSRINA)",
-    page_icon="💳",
+    page_icon="🏦",
     layout="wide",
 )
 
@@ -14,12 +15,10 @@ MODEL_PATH = os.path.join(BASE_DIR, "loan_payback_best_6models_v2.joblib")
 BENCHMARK_CSV = os.path.join(BASE_DIR, "benchmark_6models_results_v2.csv")
 CM_PATH = os.path.join(BASE_DIR, "confusion_matrix_histgb_th_05.png")
 
+# Memuat model pipeline v2 (HistGB) yang sudah dilatih
 @st.cache_resource
 def load_model(path: str):
     return joblib.load(path)
-
-st.title("Loan Payback Prediction v2")
-st.caption("Digital Skola Data Science Bootcamp Batch 66 • Kelompok 5 (DSRINA) • Model: Gradient Boosting (HistGB)")
 
 if not os.path.exists(MODEL_PATH):
     st.error(f"File model tidak ditemukan: {MODEL_PATH}")
@@ -27,39 +26,144 @@ if not os.path.exists(MODEL_PATH):
 
 model = load_model(MODEL_PATH)
 
-tab_pred, tab_bench = st.tabs(["Prediksi Risiko Kredit", "Benchmark 6 Model & Evaluasi"])
+# =========================
+# Sidebar
+# =========================
+st.sidebar.title("🏦 Credit Risk Analytics")
+st.sidebar.info(
+    """
+Aplikasi ini memprediksi peluang pelunasan pinjaman calon debitur berdasarkan profil finansial, demografi, dan karakteristik kredit.
+"""
+)
+st.sidebar.success(
+    """
+**Pipeline Model (v2):**
+- Benchmark: `6 Model Stratified (80/20)`
+- Best Classifier: `Gradient Boosting (HistGB)`
+- ROC-AUC: `0.9183`
+"""
+)
+st.sidebar.caption("Final Project Data Science Batch 66\nKelompok 5 (DSRINA) • Runtime Ref: Python 3.13.18")
 
+# =========================
+# Header
+# =========================
+st.title("🏦 Sistem Prediksi Pelunasan Pinjaman v2")
+st.markdown(
+    """
+**Final Project Data Science Batch 66 — Kelompok 5 (DSRINA)**
+
+Lengkapi profil finansial dan pengajuan kredit calon debitur di bawah ini, lalu klik **Prediksi Status Pelunasan**.
+"""
+)
+
+tab_pred, tab_bench = st.tabs(["📊 Prediksi Risiko Kredit", "📈 Benchmark 6 Model & Evaluasi"])
+
+# =========================
+# Tab 1: Prediksi Risiko Kredit
+# =========================
 with tab_pred:
-    st.subheader("Input Profil Debitur")
-    c1, c2, c3 = st.columns(3)
+    with st.expander("📝 Informasi Profil & Pengajuan Pinjaman Debitur", expanded=True):
+        col1, col2 = st.columns(2)
 
-    with c1:
-        annual_income = st.number_input("Annual Income", min_value=0.0, value=50000.0, step=1000.0)
-        debt_to_income_ratio = st.number_input("Debt-to-Income Ratio", min_value=0.0, max_value=5.0, value=0.15, step=0.01)
-        credit_score = st.number_input("Credit Score", min_value=300, max_value=900, value=700, step=1)
-        loan_amount = st.number_input("Loan Amount", min_value=0.0, value=15000.0, step=500.0)
+        with col1:
+            st.markdown("#### 💰 Data Finansial & Pinjaman")
 
-    with c2:
-        interest_rate = st.number_input("Interest Rate (%)", min_value=0.0, max_value=60.0, value=12.5, step=0.1)
-        gender = st.selectbox("Gender", ["Female", "Male", "Other"])
-        marital_status = st.selectbox("Marital Status", ["Single", "Married", "Divorced", "Widowed"])
-        education_level = st.selectbox("Education Level", ["High School", "Bachelor's", "Master's", "PhD", "Other"])
+            annual_income = st.number_input(
+                "Pendapatan Tahunan (Annual Income - $)",
+                min_value=0.0,
+                max_value=1000000.0,
+                value=50000.0,
+                step=1000.0,
+            )
 
-    with c3:
-        employment_status = st.selectbox("Employment Status", ["Employed", "Self-employed", "Unemployed", "Retired", "Student"])
-        loan_purpose = st.selectbox(
-            "Loan Purpose",
-            ["Debt consolidation", "Home", "Car", "Education", "Business", "Medical", "Vacation", "Other"],
-        )
-        grade_subgrade = st.selectbox(
-            "Grade Subgrade",
-            [f"{g}{s}" for g in ["A", "B", "C", "D", "E", "F"] for s in ["1", "2", "3", "4", "5"]],
-            index=12,
-        )
-        threshold = st.slider("Threshold P(Paid Back = 1)", min_value=0.30, max_value=0.80, value=0.50, step=0.05)
+            debt_to_income_ratio = st.slider(
+                "Rasio Utang terhadap Pendapatan (DTI)",
+                min_value=0.0,
+                max_value=1.5,
+                value=0.15,
+                step=0.01,
+            )
 
-    if st.button("Hitung Prediksi", type="primary"):
-        input_df = pd.DataFrame([{
+            credit_score = st.slider(
+                "Skor Kredit (Credit Score)",
+                min_value=300,
+                max_value=900,
+                value=700,
+                step=5,
+            )
+
+            loan_amount = st.number_input(
+                "Jumlah Pinjaman (Loan Amount - $)",
+                min_value=0.0,
+                max_value=200000.0,
+                value=15000.0,
+                step=500.0,
+            )
+
+            interest_rate = st.slider(
+                "Suku Bunga (Interest Rate - %)",
+                min_value=0.0,
+                max_value=40.0,
+                value=12.5,
+                step=0.1,
+            )
+
+        with col2:
+            st.markdown("#### 👤 Data Demografi & Karakteristik Kredit")
+
+            gender = st.radio(
+                "Jenis Kelamin (Gender)",
+                options=["Female", "Male", "Other"],
+                horizontal=True,
+            )
+
+            marital_status = st.selectbox(
+                "Status Pernikahan (Marital Status)",
+                ["Single", "Married", "Divorced", "Widowed"],
+            )
+
+            education_level = st.selectbox(
+                "Tingkat Pendidikan (Education Level)",
+                ["High School", "Bachelor's", "Master's", "PhD", "Other"],
+                index=0,
+            )
+
+            employment_status = st.selectbox(
+                "Status Pekerjaan (Employment Status)",
+                ["Employed", "Self-employed", "Unemployed", "Retired", "Student"],
+            )
+
+            loan_purpose = st.selectbox(
+                "Tujuan Pinjaman (Loan Purpose)",
+                [
+                    "Debt consolidation",
+                    "Home",
+                    "Car",
+                    "Education",
+                    "Business",
+                    "Medical",
+                    "Vacation",
+                    "Other",
+                ],
+            )
+
+            grade_subgrade = st.selectbox(
+                "Peringkat Kredit (Grade - Subgrade)",
+                [f"{g}{s}" for g in ["A", "B", "C", "D", "E", "F"] for s in ["1", "2", "3", "4", "5"]],
+                index=12,  # C3
+            )
+
+            threshold = st.slider(
+                "Threshold Keputusan P(Paid Back = 1)",
+                min_value=0.30,
+                max_value=0.80,
+                value=0.50,
+                step=0.05,
+            )
+
+    if st.button("🚀 Prediksi Status Pelunasan", type="primary", use_container_width=True):
+        input_data = pd.DataFrame([{
             "annual_income": annual_income,
             "debt_to_income_ratio": debt_to_income_ratio,
             "credit_score": credit_score,
@@ -73,20 +177,79 @@ with tab_pred:
             "grade_subgrade": grade_subgrade,
         }])
 
-        prob_paid_back = float(model.predict_proba(input_df)[0, 1])
-        prob_default = 1.0 - prob_paid_back
-        pred_label = 1 if prob_paid_back >= threshold else 0
+        with st.spinner("Menganalisis kelayakan kredit debitur dengan HistGB..."):
+            proba = model.predict_proba(input_data)[0]
+            prob_paid_back = float(proba[1])
+            prob_default = float(proba[0])
+            prediction = 1 if prob_paid_back >= threshold else 0
 
-        m1, m2, m3 = st.columns(3)
-        m1.metric("P(Paid Back = 1)", f"{prob_paid_back:.2%}")
-        m2.metric("P(Default = 0)", f"{prob_default:.2%}")
-        m3.metric("Keputusan Model", "PAID BACK (1)" if pred_label == 1 else "DEFAULT RISK (0)")
+        st.divider()
+        st.subheader("📊 Hasil Analisis & Prediksi Model")
 
-        if pred_label == 1:
-            st.success(f"Profil berada di atas threshold ({threshold:.2f}) — indikasi pelunasan lebih kuat.")
-        else:
-            st.warning(f"Profil berada di bawah threshold ({threshold:.2f}) — perlu review kredit / pengetatan underwriting.")
+        res_col1, res_col2 = st.columns([1, 1])
 
+        with res_col1:
+            if prediction == 1:
+                st.success(f"✅ **PINJAMAN DIPREDIKSI LUNAS (Threshold ≥ {threshold:.2f})**")
+            else:
+                st.warning(f"⚠️ **PERLU REVIEW / RISIKO GAGAL BAYAR (Threshold < {threshold:.2f})**")
+
+            m1, m2 = st.columns(2)
+            m1.metric(
+                label="Peluang Lunas (Paid Back = 1)",
+                value=f"{prob_paid_back:.2%}",
+            )
+            m2.metric(
+                label="Risiko Gagal Bayar (Default = 0)",
+                value=f"{prob_default:.2%}",
+            )
+
+            st.markdown("**Indikator Tingkat Keyakinan Pelunasan:**")
+            st.progress(min(max(prob_paid_back, 0.0), 1.0))
+
+        with res_col2:
+            st.markdown("### 📋 Ringkasan Profil Debitur")
+
+            summary_df = pd.DataFrame({
+                "Parameter": [
+                    "Annual Income",
+                    "Debt-to-Income (DTI)",
+                    "Credit Score",
+                    "Loan Amount",
+                    "Interest Rate",
+                    "Gender",
+                    "Marital Status",
+                    "Education Level",
+                    "Employment Status",
+                    "Loan Purpose",
+                    "Grade - Subgrade",
+                    "Threshold Aktif",
+                ],
+                "Nilai Input": [
+                    f"${annual_income:,.2f}",
+                    f"{debt_to_income_ratio:.2f}",
+                    str(credit_score),
+                    f"${loan_amount:,.2f}",
+                    f"{interest_rate:.1f}%",
+                    gender,
+                    marital_status,
+                    education_level,
+                    employment_status,
+                    loan_purpose,
+                    grade_subgrade,
+                    f"{threshold:.2f}",
+                ],
+            })
+
+            st.dataframe(
+                summary_df,
+                hide_index=True,
+                use_container_width=True,
+            )
+
+# =========================
+# Tab 2: Benchmark 6 Model & Evaluasi
+# =========================
 with tab_bench:
     st.subheader("Perbandingan 6 Model (Stratified 80/20)")
     if os.path.exists(BENCHMARK_CSV):
@@ -97,3 +260,6 @@ with tab_bench:
     if os.path.exists(CM_PATH):
         st.subheader("Confusion Matrix — HistGB (Threshold 0.50)")
         st.image(CM_PATH, use_container_width=True)
+
+st.markdown("---")
+st.caption("Developed with Streamlit | HistGB v2 (ROC-AUC 0.9183) | Kelompok 5 (DSRINA) — Digital Skola Batch 66")
