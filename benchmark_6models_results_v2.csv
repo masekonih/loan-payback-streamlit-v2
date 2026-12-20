@@ -1,0 +1,7 @@
+Model,Scope,ROC_AUC,F1_Class0,Recall_Class0,Precision_Class0,Accuracy,Train_sec
+Gradient Boosting (HistGB),Full 80/20,0.9183,0.7124,0.5945,0.8886,0.9034,14.7
+Random Forest,Full 80/20,0.9135,0.7063,0.5816,0.8992,0.9027,169.6
+SVM (LinearSVC),Full 80/20,0.9107,0.695,0.7609,0.6396,0.8657,5.0
+Logistic Regression,Full 80/20,0.9107,0.6907,0.7691,0.6268,0.8614,4.2
+Decision Tree,Full 80/20,0.9028,0.7067,0.6013,0.857,0.8996,7.7
+KNN (k=7),Sub 30000/10000,0.8439,0.6056,0.4747,0.8363,0.8756,0.2
