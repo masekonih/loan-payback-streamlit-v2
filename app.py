@@ -1,166 +1,205 @@
-from pathlib import Path
+import os
 import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
 
 st.set_page_config(
-    page_title="Loan Payback Prediction v2 — DS66 Kelompok 5",
+    page_title="Loan Payback Prediction (v2) — DS66 Kelompok 5",
+    page_icon="📊",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-MODEL_CANDIDATES = [
-    Path("loan_payback_best_6models_v2.joblib"),
-    Path("models/loan_payback_best_6models_v2.joblib"),
-    Path("artifacts/loan_payback_best_6models_v2.joblib"),
-]
-BENCHMARK_CANDIDATES = [
-    Path("benchmark_6models_results_v2.csv"),
-    Path("artifacts/benchmark_6models_results_v2.csv"),
-]
-CM_CANDIDATES = [
-    Path("confusion_matrix_best_model_v2.png"),
-    Path("artifacts/confusion_matrix_best_model_v2.png"),
-]
+st.markdown(
+    """
+    <style>
+        .block-container {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        div[data-testid="stNumberInput"],
+        div[data-testid="stSelectbox"],
+        div[data-testid="stSlider"] {
+            margin-bottom: 0.4rem;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
-GRADE_SUBGRADES = [
-    f"{g}{n}"
-    for g in ["A", "B", "C", "D", "E", "F"]
-    for n in range(1, 6)
-]
+MODEL_PATH = "loan_payback_best_6models_v2.joblib"
+BENCHMARK_CSV_PATH = "benchmark_6models_results_v2.csv"
+CM_IMAGE_PATH = "confusion_matrix_best_model_v2.png"
 
 
 @st.cache_resource
-def load_model():
-    for path in MODEL_CANDIDATES:
-        if path.exists():
-            return joblib.load(path), str(path)
-    return None, None
+def load_model(path: str):
+    return joblib.load(path)
 
 
-def find_existing_file(candidates):
-    for path in candidates:
-        if path.exists():
-            return path
-    return None
+with st.sidebar:
+    st.title("Credit Risk Analytics")
+    st.info(
+        "Simulasi evaluasi risiko gagal bayar pinjaman konsumen "
+        "berdasarkan profil finansial, demografi, dan kredit."
+    )
 
+    st.subheader("Ringkasan Model (v2)")
+    st.markdown(
+        """
+        - **Model Terbaik:** `HistGradientBoostingClassifier`
+        - **ROC-AUC (Test):** `0.9180` (*full split 475k/118k*)
+        - **Preprocessing:** `SimpleImputer` + `OneHotEncoder`
+        - **Artefak:** `loan_payback_best_6models_v2.joblib`
+        """
+    )
+
+    st.subheader("Tim & Proyek")
+    st.caption(
+        "Final Project Data Science Batch 66\n"
+        "**Kelompok 5 (DSRINA)**\n"
+        "- Bagus Rizal Fadhillah\n"
+        "- Najmah Istikaanah\n"
+        "- Syarifa Dyfianti\n"
+        "- Riyen Perdana\n"
+        "- Eko Sapdo Wigoro"
+    )
 
 st.title("Loan Payback Prediction (v2)")
 st.caption(
-    "Final Project DS66 — Kelompok 5 (DSRINA) | Model terbaik: "
-    "HistGradientBoostingClassifier (ROC-AUC 0.9180, full split 475k/118k). "
+    "Final Project DS66 — Kelompok 5 (DSRINA) | "
+    "Model terbaik: HistGradientBoostingClassifier (ROC-AUC 0.9180, full split 475k/118k). "
     "Nilai pendapatan & pinjaman mengikuti satuan dataset (USD)."
 )
 
-model, model_path = load_model()
-if model is None:
+if not os.path.exists(MODEL_PATH):
     st.error(
-        "File `loan_payback_best_6models_v2.joblib` tidak ditemukan di repositori. "
-        "Pastikan file artefak sudah di-commit ke root, `models/`, atau `artifacts/`."
+        f"File model `{MODEL_PATH}` tidak ditemukan di direktori aplikasi. "
+        "Pastikan file artefak v2 sudah diunggah ke repositori GitHub bersama `app.py`."
     )
     st.stop()
 
+model = load_model(MODEL_PATH)
+
 st.subheader("Input Profil Debitur")
 
-c1, c2, c3 = st.columns(3)
+GRADE_SUBGRADES = [
+    f"{g}{n}" for g in ["A", "B", "C", "D", "E", "F"] for n in range(1, 6)
+]
 
-with c1:
+col1, col2, col3 = st.columns(3)
+
+with col1:
     annual_income = st.number_input(
         "Annual Income (USD)",
-        min_value=0.0,
-        max_value=5_000_000.0,
-        value=50_000.0,
-        step=1_000.0,
-        help="Pendapatan tahunan kotor debitur (sesuai skala train.csv).",
+        min_value=1000.0,
+        max_value=500000.0,
+        value=50000.0,
+        step=1000.0,
+        format="%.2f",
+        help="Total pendapatan tahunan peminjam dalam satuan USD sesuai dataset train.csv.",
     )
     debt_to_income_ratio = st.number_input(
         "Debt-to-Income Ratio",
         min_value=0.0,
-        max_value=2.0,
-        value=0.15,
-        step=0.01,
+        max_value=1.0,
+        value=0.150,
+        step=0.010,
         format="%.3f",
     )
     credit_score = st.number_input(
         "Credit Score",
         min_value=300,
-        max_value=900,
+        max_value=850,
         value=700,
-        step=1,
+        step=5,
     )
     loan_amount = st.number_input(
         "Loan Amount (USD)",
-        min_value=100.0,
-        max_value=1_000_000.0,
-        value=15_000.0,
+        min_value=500.0,
+        max_value=100000.0,
+        value=15000.0,
         step=500.0,
+        format="%.2f",
     )
 
-with c2:
+with col2:
     interest_rate = st.number_input(
         "Interest Rate (%)",
-        min_value=0.0,
-        max_value=50.0,
+        min_value=1.0,
+        max_value=30.0,
         value=12.50,
         step=0.10,
         format="%.2f",
     )
-    gender = st.selectbox("Gender", ["Female", "Male", "Other"])
+    gender = st.selectbox(
+        "Gender",
+        options=["Female", "Male", "Other"],
+        index=0,
+    )
     marital_status = st.selectbox(
-        "Marital Status", ["Single", "Married", "Divorced", "Widowed"]
+        "Marital Status",
+        options=["Single", "Married", "Divorced", "Widowed"],
+        index=0,
     )
     education_level = st.selectbox(
         "Education Level",
-        ["High School", "Bachelor's", "Master's", "PhD", "Other"],
+        options=["High School", "Bachelor's", "Master's", "PhD", "Other"],
+        index=0,
     )
 
-with c3:
+with col3:
     employment_status = st.selectbox(
         "Employment Status",
-        ["Employed", "Self-employed", "Unemployed", "Retired", "Student"],
+        options=["Employed", "Self-employed", "Unemployed", "Retired", "Student"],
+        index=0,
     )
     loan_purpose = st.selectbox(
         "Loan Purpose",
-        [
+        options=[
             "Debt consolidation",
-            "Home improvement",
-            "Credit card",
-            "Medical",
-            "Business",
-            "Education",
             "Car",
+            "Home",
+            "Education",
+            "Business",
+            "Medical",
+            "Vacation",
             "Other",
         ],
+        index=0,
     )
     grade_subgrade = st.selectbox(
         "Grade Subgrade",
-        GRADE_SUBGRADES,
+        options=GRADE_SUBGRADES,
         index=GRADE_SUBGRADES.index("C3"),
     )
-    threshold_p1 = st.slider(
+    threshold_paid_back = st.slider(
         "Threshold P(Paid Back = 1)",
         min_value=0.10,
         max_value=0.90,
         value=0.50,
-        step=0.01,
+        step=0.05,
+        format="%.2f",
     )
-    risk_threshold_c0 = 1.0 - threshold_p1
+    default_equiv = round(1.0 - threshold_paid_back, 2)
     st.caption(
-        f"Ekivalen batas risiko gagal bayar `P(Default = 0) >= {risk_threshold_c0:.2f}` "
-        "(di notebook v2, menurunkan threshold kelas 0 menekan expected cost)."
+        f"Ekivalen batas risiko gagal bayar `P(Default = 0) >= {default_equiv:.2f}` "
+        "(di notebook v2, menurunkan threshold kelas 0 menekan *expected cost*)."
     )
 
-submit = st.button("Hitung Prediksi", type="primary")
+st.write("")
+predict_clicked = st.button("Hitung Prediksi", type="primary")
 
-if submit:
+if predict_clicked:
     input_df = pd.DataFrame(
         [
             {
-                "annual_income": float(annual_income),
-                "debt_to_income_ratio": float(debt_to_income_ratio),
-                "credit_score": float(credit_score),
-                "loan_amount": float(loan_amount),
-                "interest_rate": float(interest_rate),
+                "annual_income": annual_income,
+                "debt_to_income_ratio": debt_to_income_ratio,
+                "credit_score": int(credit_score),
+                "loan_amount": loan_amount,
+                "interest_rate": interest_rate,
                 "gender": gender,
                 "marital_status": marital_status,
                 "education_level": education_level,
@@ -174,39 +213,39 @@ if submit:
     proba = model.predict_proba(input_df)[0]
     p_default = float(proba[0])
     p_paid_back = float(proba[1])
-    decision_paid_back = int(p_paid_back >= threshold_p1)
+    is_paid_back = p_paid_back >= threshold_paid_back
+    keputusan = "Layak / Paid Back" if is_paid_back else "Risiko Default"
 
     st.divider()
     st.subheader("Hasil Evaluasi Risiko")
 
     m1, m2, m3 = st.columns(3)
-    m1.metric("P(Paid Back = 1)", f"{p_paid_back:.2%}")
-    m2.metric("P(Default = 0)", f"{p_default:.2%}")
-    m3.metric(
-        "Keputusan (Threshold Aktif)",
-        "Layak / Paid Back" if decision_paid_back == 1 else "Risiko Default",
-    )
+    m1.metric("P(Paid Back = 1)", f"{p_paid_back * 100:.2f}%")
+    m2.metric("P(Default = 0)", f"{p_default * 100:.2f}%")
+    m3.metric("Keputusan (Threshold Aktif)", keputusan)
 
-    if decision_paid_back == 1:
-        st.success(
-            f"Profil memenuhi threshold `P(Paid Back = 1) >= {threshold_p1:.2f}`."
-        )
+    if is_paid_back:
+        st.success(f"Profil memenuhi threshold `P(Paid Back = 1) >= {threshold_paid_back:.2f}`.")
     else:
         st.warning(
-            f"Profil terdeteksi berisiko gagal bayar pada threshold `P(Paid Back = 1) >= {threshold_p1:.2f}`."
+            f"Profil terdeteksi berisiko gagal bayar pada threshold `P(Paid Back = 1) >= {threshold_paid_back:.2f}`."
         )
 
     st.info(
-        "Catatan: Hasil ini merupakan simulasi analitis berbasis model v2 "
-        f"(`{model_path}`), bukan keputusan kredit final."
+        f"Catatan: Hasil ini merupakan simulasi analitis berbasis model v2 (`{MODEL_PATH}`), "
+        "bukan keputusan kredit final."
     )
 
-bench_path = find_existing_file(BENCHMARK_CANDIDATES)
-cm_path = find_existing_file(CM_CANDIDATES)
+with st.expander("Referensi Benchmark & Confusion Matrix (v2)"):
+    if os.path.exists(BENCHMARK_CSV_PATH):
+        st.markdown("**Hasil Benchmark 6 Model (v2)**")
+        df_bench = pd.read_csv(BENCHMARK_CSV_PATH)
+        st.dataframe(df_bench, use_container_width=True, hide_index=True)
+    else:
+        st.warning(f"File `{BENCHMARK_CSV_PATH}` belum ditemukan di repositori.")
 
-if bench_path or cm_path:
-    with st.expander("Referensi Benchmark & Confusion Matrix (v2)"):
-        if bench_path:
-            st.dataframe(pd.read_csv(bench_path), use_container_width=True)
-        if cm_path:
-            st.image(str(cm_path), caption="Confusion Matrix — Gradient Boosting (HistGB)")
+    if os.path.exists(CM_IMAGE_PATH):
+        st.markdown("**Confusion Matrix Model Terbaik (v2)**")
+        st.image(CM_IMAGE_PATH, caption="Confusion Matrix — Gradient Boosting (HistGB)", width=520)
+    else:
+        st.warning(f"File `{CM_IMAGE_PATH}` belum ditemukan di repositori.")
