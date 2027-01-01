@@ -1,0 +1,7 @@
+Model,sample_scope,fair_comparison,ROC_AUC,Accuracy,Precision_Class0,Recall_Class0,F1_Class0,Train_Time_Sec
+Gradient Boosting (HistGB),full_split_475k_118k,True,0.918,0.9036,0.8921,0.5927,0.7122,31.55
+Random Forest,full_split_475k_118k,True,0.9111,0.9009,0.923,0.5537,0.6922,149.36
+SVM (LinearSVC),full_split_475k_118k,True,0.9103,0.8989,0.8805,0.5758,0.6963,9.1
+Logistic Regression,full_split_475k_118k,True,0.9103,0.9007,0.8591,0.606,0.7107,8.83
+Decision Tree,full_split_475k_118k,True,0.9066,0.9006,0.867,0.5978,0.7077,9.29
+KNN (k=7),subset_30k_10k,False,0.8439,0.8756,0.8363,0.4747,0.6056,0.12
