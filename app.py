@@ -27,8 +27,19 @@ st.markdown(
             font-size: 1.55rem;
         }
         section[data-testid="stSidebar"] .block-container {
-            padding-top: 1.25rem;
-            padding-bottom: 1rem;
+            padding-top: 0.9rem;
+            padding-bottom: 0.75rem;
+        }
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] {
+            gap: 0.35rem;
+        }
+        section[data-testid="stSidebar"] hr {
+            margin: 0.45rem 0;
+        }
+        section[data-testid="stSidebar"] p,
+        section[data-testid="stSidebar"] li {
+            font-size: 0.86rem;
+            line-height: 1.3;
         }
     </style>
     """,
@@ -47,26 +58,24 @@ def load_model(path: str):
 
 with st.sidebar:
     st.markdown("### Credit Risk Analytics")
-    st.caption(
-        "Simulasi evaluasi risiko gagal bayar pinjaman konsumen "
-        "berdasarkan profil finansial, demografi, dan kredit."
-    )
+    st.caption("Simulasi risiko gagal bayar pinjaman konsumen (profil finansial, demografi & kredit).")
     st.divider()
 
     st.markdown("**Ringkasan Model (v2)**")
     st.markdown(
         """
-        - **Model:** `HistGradientBoostingClassifier`
+        - **Model:** `HistGradientBoosting`
         - **ROC-AUC:** `0.9180` (475k/118k)
         - **Pipeline:** `Imputer` + `OneHotEncoder`
-        - **Artefak:** `v2 (.joblib)`
+        - **Artefak:** `loan_payback_best_6models_v2.joblib`
         """
     )
     st.divider()
 
     st.markdown("**Kelompok 5 (DSRINA)**")
     st.caption(
-        "DS66 • Bagus, Najmah, Syarifa, Riyen, Eko Sapdo Wigoro"
+        "DS66 • Bagus Rizal Fadhillah, Najmah Istikaanah, "
+        "Syarifa Dyfianti, Riyen Perdana, Eko Sapdo Wigoro"
     )
 
 st.title("Loan Payback Prediction (v2)")
