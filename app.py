@@ -23,6 +23,13 @@ st.markdown(
         div[data-testid="stSlider"] {
             margin-bottom: 0.4rem;
         }
+        div[data-testid="stMetricValue"] {
+            font-size: 1.55rem;
+        }
+        section[data-testid="stSidebar"] .block-container {
+            padding-top: 1.25rem;
+            padding-bottom: 1rem;
+        }
     </style>
     """,
     unsafe_allow_html=True,
@@ -39,31 +46,27 @@ def load_model(path: str):
 
 
 with st.sidebar:
-    st.title("Credit Risk Analytics")
-    st.info(
+    st.markdown("### Credit Risk Analytics")
+    st.caption(
         "Simulasi evaluasi risiko gagal bayar pinjaman konsumen "
         "berdasarkan profil finansial, demografi, dan kredit."
     )
+    st.divider()
 
-    st.subheader("Ringkasan Model (v2)")
+    st.markdown("**Ringkasan Model (v2)**")
     st.markdown(
         """
-        - **Model Terbaik:** `HistGradientBoostingClassifier`
-        - **ROC-AUC (Test):** `0.9180` (*full split 475k/118k*)
-        - **Preprocessing:** `SimpleImputer` + `OneHotEncoder`
-        - **Artefak:** `loan_payback_best_6models_v2.joblib`
+        - **Model:** `HistGradientBoostingClassifier`
+        - **ROC-AUC:** `0.9180` (475k/118k)
+        - **Pipeline:** `Imputer` + `OneHotEncoder`
+        - **Artefak:** `v2 (.joblib)`
         """
     )
+    st.divider()
 
-    st.subheader("Tim & Proyek")
+    st.markdown("**Kelompok 5 (DSRINA)**")
     st.caption(
-        "Final Project Data Science Batch 66\n"
-        "**Kelompok 5 (DSRINA)**\n"
-        "- Bagus Rizal Fadhillah\n"
-        "- Najmah Istikaanah\n"
-        "- Syarifa Dyfianti\n"
-        "- Riyen Perdana\n"
-        "- Eko Sapdo Wigoro"
+        "DS66 • Bagus, Najmah, Syarifa, Riyen, Eko Sapdo Wigoro"
     )
 
 st.title("Loan Payback Prediction (v2)")
@@ -214,7 +217,7 @@ if predict_clicked:
     p_default = float(proba[0])
     p_paid_back = float(proba[1])
     is_paid_back = p_paid_back >= threshold_paid_back
-    keputusan = "Layak / Paid Back" if is_paid_back else "Risiko Default"
+    keputusan = "Layak (Paid Back)" if is_paid_back else "Risiko Default"
 
     st.divider()
     st.subheader("Hasil Evaluasi Risiko")
