@@ -26,6 +26,14 @@ st.markdown(
         div[data-testid="stMetricValue"] {
             font-size: 1.55rem;
         }
+        div[data-testid="stHorizontalBlock"] {
+            margin-bottom: 0.5rem;
+        }
+        div[data-testid="stButton"] {
+            scroll-margin-top: 5rem;
+            margin-top: 0.35rem;
+            margin-bottom: 0.75rem;
+        }
         section[data-testid="stSidebar"] .block-container {
             padding-top: 0.9rem;
             padding-bottom: 0.75rem;
