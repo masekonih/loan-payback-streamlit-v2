@@ -1,4 +1,3 @@
-
 # 🏦 Loan Payback Prediction v2 — Kelompok 5 (DSRINA)
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)
@@ -8,8 +7,8 @@
 
 Aplikasi web interaktif berbasis **Streamlit** untuk memprediksi peluang pelunasan pinjaman (*loan payback*) calon debitur menggunakan **Gradient Boosting (`HistGB`)** hasil *benchmark* 6 model terstratifikasi (`80/20`) yang dimuat dari `loan_payback_best_6models_v2.joblib`. Proyek ini merupakan *Final Project* **Digital Skola Data Science Bootcamp Batch 66**.
 
-- **Live App:** https://masekonih-loan-payback-v2.streamlit.app
-- **Repository:** https://github.com/masekonih/loan-payback-streamlit-v2
+- **Live App:** [https://masekonih-loan-payback-v2.streamlit.app](https://masekonih-loan-payback-v2.streamlit.app)
+- **Repository:** [https://github.com/masekonih/loan-payback-streamlit-v2](https://github.com/masekonih/loan-payback-streamlit-v2)
 
 ## Ringkasan Pemodelan
 
@@ -27,37 +26,13 @@ Aplikasi web interaktif berbasis **Streamlit** untuk memprediksi peluang pelunas
 
 ## Isi Repositori
 
-## 1. Tujuan, Cara Menjalankan & Versi Library
-
-### Tujuan
-Membantu proses screening awal kelayakan kredit dengan memperkirakan apakah calon debitur berpeluang melunasi pinjaman (Paid Back) atau berisiko gagal bayar (Default), lengkap dengan probabilitas, kontrol threshold, ringkasan profil, serta transparansi hasil benchmark 6 model.
-
-### Prasyarat Lingkungan
-Referensi lingkungan training & deployment:
-- Python: `3.13.18` (Streamlit Cloud: `3.13`)
-- Dependencies (`requirements.txt`):
-  - `streamlit`
-  - `scikit-learn==1.6.1`
-  - `numpy==2.4.6`
-  - `pandas==2.2.3`
-  - `joblib==1.6.0`
-  - `matplotlib==3.10.0`
-
-### Menjalankan Secara Lokal
-```bash
-git clone [https://github.com/masekonih/loan-payback-streamlit-v2.git](https://github.com/masekonih/loan-payback-streamlit-v2.git)
-cd loan-payback-streamlit-v2
-pip install -r requirements.txt
-streamlit run app.py
-
-```text
-loan-payback-streamlit-v2/
-├── app.py                               # Aplikasi utama Streamlit (UI terstruktur & Tab Evaluasi)
-├── loan_payback_best_6models_v2.joblib  # Artefak pipeline model terbaik (HistGB)
-├── benchmark_6models_results_v2.csv     # Hasil benchmark 6 model (Stratified 80/20)
-├── confusion_matrix_histgb_th_05.png    # Visualisasi Confusion Matrix (threshold 0.50)
-├── requirements.txt                     # Dependensi terkunci sesuai runtime Colab
-└── README.md                            # Dokumentasi proyek
+    loan-payback-streamlit-v2/
+    ├── app.py                               # Aplikasi utama Streamlit (UI terstruktur & Tab Evaluasi)
+    ├── loan_payback_best_6models_v2.joblib  # Artefak pipeline model terbaik (HistGB)
+    ├── benchmark_6models_results_v2.csv     # Hasil benchmark 6 model (Stratified 80/20)
+    ├── confusion_matrix_histgb_th_05.png    # Visualisasi Confusion Matrix (threshold 0.50)
+    ├── requirements.txt                     # Dependensi terkunci sesuai runtime Colab
+    └── README.md                            # Dokumentasi proyek
 
 ## 1. Tujuan, Cara Menjalankan & Versi Library
 
@@ -76,10 +51,10 @@ Referensi lingkungan training & deployment:
   - `matplotlib==3.10.0`
 
 ### Menjalankan Secara Lokal
-1. `git clone [https://github.com/masekonih/loan-payback-streamlit-v2.git](https://github.com/masekonih/loan-payback-streamlit-v2.git)`
-2. `cd loan-payback-streamlit-v2`
-3. `pip install -r requirements.txt`
-4. `streamlit run app.py`
+- `git clone [https://github.com/masekonih/loan-payback-streamlit-v2.git](https://github.com/masekonih/loan-payback-streamlit-v2.git)`
+- `cd loan-payback-streamlit-v2`
+- `pip install -r requirements.txt`
+- `streamlit run app.py`
 
 Catatan kompatibilitas: Seluruh pustaka utama dikunci sesuai runtime pelatihan Google Colab (Python 3.13.18) agar artefak `loan_payback_best_6models_v2.joblib` dapat dimuat tanpa konflik versi maupun error deserialisasi.
 
