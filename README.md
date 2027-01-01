@@ -27,6 +27,29 @@ Aplikasi web interaktif berbasis **Streamlit** untuk memprediksi peluang pelunas
 
 ## Isi Repositori
 
+## 1. Tujuan, Cara Menjalankan & Versi Library
+
+### Tujuan
+Membantu proses screening awal kelayakan kredit dengan memperkirakan apakah calon debitur berpeluang melunasi pinjaman (Paid Back) atau berisiko gagal bayar (Default), lengkap dengan probabilitas, kontrol threshold, ringkasan profil, serta transparansi hasil benchmark 6 model.
+
+### Prasyarat Lingkungan
+Referensi lingkungan training & deployment:
+- Python: `3.13.18` (Streamlit Cloud: `3.13`)
+- Dependencies (`requirements.txt`):
+  - `streamlit`
+  - `scikit-learn==1.6.1`
+  - `numpy==2.4.6`
+  - `pandas==2.2.3`
+  - `joblib==1.6.0`
+  - `matplotlib==3.10.0`
+
+### Menjalankan Secara Lokal
+```bash
+git clone [https://github.com/masekonih/loan-payback-streamlit-v2.git](https://github.com/masekonih/loan-payback-streamlit-v2.git)
+cd loan-payback-streamlit-v2
+pip install -r requirements.txt
+streamlit run app.py
+
 ```text
 loan-payback-streamlit-v2/
 ├── app.py                               # Aplikasi utama Streamlit (UI terstruktur & Tab Evaluasi)
